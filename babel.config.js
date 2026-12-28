@@ -9,6 +9,6 @@ module.exports = (api) => {
     }
 
     return {
-        presets: [["@babel/env", { modules: false }]],
+        presets: [["@babel/preset-env", { modules: false }]],
     };
 };

@@ -1,11 +1,7 @@
-const {
-	defineConfig,
-	globalIgnores,
-} = require("eslint/config");
+import { defineConfig, globalIgnores } from "eslint/config";
+import globals from "globals";
 
-const globals = require("globals");
-
-module.exports = defineConfig([{
+export default defineConfig([{
 	languageOptions: {
 		globals: {
 			...globals.browser,
@@ -18,7 +14,7 @@ module.exports = defineConfig([{
 
 		"ecmaVersion": "latest",
 		"sourceType": "module",
-		parserOptions: {},
+		"parserOptions": {},
 	},
 
 	"rules": {

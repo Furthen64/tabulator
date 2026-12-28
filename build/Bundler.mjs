@@ -1,7 +1,3 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
-const require = createRequire(import.meta.url);
-
 import { nodeResolve } from "@rollup/plugin-node-resolve";
 import terser from "@rollup/plugin-terser";
 
@@ -9,28 +5,7 @@ import license from 'rollup-plugin-license';
 import {globbySync} from 'globby';
 import fs from 'fs-extra';
 
-import postcss from "rollup-plugin-postcss";
-import * as sass from 'sass';
-
-const modernSassLoader = {
-	name: 'sass',
-	test: /\.(sass|scss)$/,
-	process(){
-		const result = sass.compile(this.id, {
-			sourceMap: Boolean(this.sourceMap),
-			style: 'expanded',
-		});
-
-		for(const url of result.loadedUrls){
-			this.dependencies.add(fileURLToPath(url));
-		}
-
-		return {
-			code: result.css,
-			map: result.sourceMap ? JSON.stringify(result.sourceMap) : undefined,
-		};
-	},
-};
+import { createCssPlugin } from "./CSSPlugin.mjs";
 
 export default class Bundler{
 	
@@ -149,13 +124,9 @@ export default class Bundler{
 					format: "es",
 				},
 				plugins: [
-					postcss({
-						modules: false,
-						extract: true,
-						minimize: minify,
-						sourceMap: true,
-						loaders: [modernSassLoader],
-						plugins: [require('postcss-prettify')]
+					createCssPlugin({
+						minify: minify,
+						outputFile: "./dist/css/" + file,
 					}),
 				],
 				onwarn:this._suppressUnnecessaryWarnings.bind(this),
