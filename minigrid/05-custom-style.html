@@ -16,7 +16,10 @@
 	.dark .minigrid tbody tr:nth-child(even) { background: #11161d; }
 	.dark .minigrid tbody tr.mg-selected { background: #1f3b57; }
 	.dark .minigrid thead th.mg-drop-target { background: #1f3b57; }
-	.dark .minigrid .mg-arrow { color: #58a6ff; }
+	/* arrows are CSS triangles, so recolour their borders, not `color` */
+	.dark .minigrid .mg-arrow { border-bottom-color: #8b949e; }
+	.dark .minigrid thead th[aria-sort="ascending"] .mg-arrow { border-bottom-color: #58a6ff; }
+	.dark .minigrid thead th[aria-sort="descending"] .mg-arrow { border-top-color: #58a6ff; }
 	body.dark { background: #010409; color: #c9d1d9; }
 </style>
 </head>

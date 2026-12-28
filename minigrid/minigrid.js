@@ -43,7 +43,15 @@ const CSS = `
 .minigrid tbody tr.mg-selected { background:#ddf4ff; }
 .minigrid td.mg-num, .minigrid th.mg-num { text-align:right; }
 .minigrid th.mg-sel, .minigrid td.mg-sel { width:36px; text-align:center; padding:6px 4px; }
-.minigrid .mg-arrow { color:#0969da; font-size:.75em; }
+/* Sort indicator: zero-sized span drawn as a CSS triangle, exactly like
+   Tabulator's .tabulator-arrow - grey when unsorted, accent-coloured and
+   flipped by the aria-sort state on the header. */
+.minigrid .mg-arrow { display:inline-block; width:0; height:0; margin-left:6px; vertical-align:middle; border-left:5px solid transparent; border-right:5px solid transparent; border-bottom:6px solid #bbb; }
+.minigrid thead th[aria-sort="none"]:hover .mg-arrow { border-bottom-color:#555; }
+.minigrid thead th[aria-sort="ascending"] .mg-arrow { border-bottom-color:#0969da; }
+.minigrid thead th[aria-sort="descending"] .mg-arrow { border-bottom:none; border-top:6px solid #0969da; }
+.minigrid thead th[aria-sort="ascending"]:hover .mg-arrow { border-bottom-color:#555; }
+.minigrid thead th[aria-sort="descending"]:hover .mg-arrow { border-top-color:#555; }
 `;
 
 function injectStyle(doc) {
@@ -121,9 +129,10 @@ class MiniGrid {
 		html += "</colgroup><thead><tr>";
 		html += '<th class="mg-sel"><input type="checkbox" data-mg="selectAll" aria-label="Select all"></th>';
 		cols.forEach((col, pos) => {
-			const arrow = this._sortCol === this._order[pos]
-				? ` <span class="mg-arrow">${this._sortDir === 1 ? "&#9650;" : "&#9660;"}</span>` : "";
-			html += `<th data-pos="${pos}" class="${col.num ? "mg-num" : ""}">${esc(col.title)}${arrow}<span class="mg-resizer"></span></th>`;
+			// Tabulator-style state attribute drives the CSS arrow indicator
+			const sortAttr = this._sortCol === this._order[pos]
+				? (this._sortDir === 1 ? "ascending" : "descending") : "none";
+			html += `<th data-pos="${pos}" aria-sort="${sortAttr}" class="${col.num ? "mg-num" : ""}">${esc(col.title)}<span class="mg-arrow"></span><span class="mg-resizer"></span></th>`;
 		});
 		html += "</tr></thead><tbody>";
 		for (const [row, index] of this.visibleRows()) {
@@ -167,6 +176,16 @@ class MiniGrid {
 		return raw;
 	}
 
+	// which column header (if any) contains the given viewport point?
+	_headerAt(x, y, exclude) {
+		for (const h of this.el.querySelectorAll("thead th[data-pos]")) {
+			if (h === exclude) continue;
+			const r = h.getBoundingClientRect();
+			if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return h;
+		}
+		return null;
+	}
+
 	bindHeader(th) {
 		const pos = Number(th.dataset.pos);
 		const colIdx = this._order[pos];
@@ -184,6 +203,7 @@ class MiniGrid {
 
 		th.addEventListener("pointerdown", e => {
 			if (mode) return;
+			e.preventDefault(); // no text-selection artefacts while dragging
 			startX = e.clientX;
 			th.setPointerCapture?.(e.pointerId);
 		});
@@ -197,11 +217,12 @@ class MiniGrid {
 			if (!mode && Math.abs(e.clientX - startX) >= 5) mode = "drag";
 			if (mode !== "drag") return;
 			th.classList.add("mg-dragging");
-			const doc = this.el.ownerDocument;
-			const hit = doc.elementFromPoint ? doc.elementFromPoint(e.clientX, e.clientY) : null;
-			const over = hit?.closest?.("thead th[data-pos]") || null;
+			// Geometric hit-testing instead of document.elementFromPoint: the
+			// dragged header stays under the cursor (it never moves in the DOM),
+			// so a hit test would always return the dragged element itself.
+			const over = this._headerAt(e.clientX, e.clientY, th);
 			if (dropTarget && dropTarget !== over) dropTarget.classList.remove("mg-drop-target");
-			dropTarget = over && over !== th ? over : null;
+			dropTarget = over;
 			if (dropTarget) dropTarget.classList.add("mg-drop-target");
 		});
 
