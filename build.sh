@@ -29,7 +29,15 @@ if [ -f ./checkreqs.sh ]; then
 	bash ./checkreqs.sh
 fi
 
-run npm ci
+# npm ci prints a verbose multi-line "ERESOLVE overriding peer dependency" block
+# for every Babel-7-era syntax plugin that Jest 30 pulls in transitively; their
+# peer ranges have not been updated for @babel/core 8 upstream. The overrides are
+# harmless (full gate passes), so strip just those blocks from local output -
+# deprecation notices, audit summaries and real errors still come through.
+# pipefail keeps npm ci failures fatal despite the pipeline.
+echo "> npm ci"
+npm ci 2>&1 | awk -f "$REPO_ROOT/build/filter_erresolve.awk"
+
 run npm run lint
 run npm run typecheck
 run npm run test:unit
