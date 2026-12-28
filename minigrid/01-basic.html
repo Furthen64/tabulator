@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniGrid · Basic</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<nav class="back"><a href="index.html">&larr; all demos</a></nav>
+<h1>Basic grid</h1>
+<p class="hint">Drag headers to reorder &middot; drag the right edge to resize &middot; click a header to sort &middot; tick rows to select.</p>
+
+<div id="grid"></div>
+
+<script src="minigrid.js"></script>
+<script src="data.js"></script>
+<script>
+	new MiniGrid("#grid", {
+		columns: demoColumns(),
+		data: demoData(12),
+	});
+</script>
+</body>
+</html>

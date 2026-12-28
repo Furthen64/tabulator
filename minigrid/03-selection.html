@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniGrid · Selection API</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<nav class="back"><a href="index.html">&larr; all demos</a></nav>
+<h1>Selection API</h1>
+<p class="hint">Every selection change fires <code>onSelect</code>; buttons below use <code>getSelected()</code> and <code>clearSelection()</code>.</p>
+
+<div id="grid"></div>
+<div class="controls">
+	<button id="show">Log selected ids</button>
+	<button id="clear">Clear selection</button>
+</div>
+<div id="log"></div>
+
+<script src="minigrid.js"></script>
+<script src="data.js"></script>
+<script>
+	const log = document.getElementById("log");
+	const say = msg => { log.textContent = msg + "\n" + log.textContent; };
+
+	const grid = new MiniGrid("#grid", {
+		columns: demoColumns(),
+		data: demoData(20),
+		onSelect: ids => say("onSelect -> [" + ids.join(", ") + "]"),
+	});
+
+	document.getElementById("show").addEventListener("click", () =>
+		say("getSelected() -> [" + grid.getSelected().join(", ") + "]"));
+	document.getElementById("clear").addEventListener("click", () =>
+		grid.clearSelection());
+</script>
+</body>
+</html>

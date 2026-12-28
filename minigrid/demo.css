@@ -1,0 +1,12 @@
+/* Page chrome shared by the MiniGrid demos (the grid's own styles are
+   injected by minigrid.js). */
+* { box-sizing: border-box; }
+body { font: 14px/1.45 system-ui, sans-serif; margin: 2rem auto; max-width: 1000px; color: #1f2328; padding: 0 1rem; }
+h1 { font-size: 1.3rem; margin-bottom: .3rem; }
+p.hint { color: #57606a; margin-top: 0; }
+p.status { color: #57606a; margin-top: .6rem; }
+nav.back { margin-bottom: 1rem; font-size: .9rem; }
+.controls { margin: .8rem 0; display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.controls button { font: inherit; padding: .3rem .7rem; border: 1px solid #d0d7de; border-radius: 6px; background: #f6f8fa; cursor: pointer; }
+.controls button:hover { background: #eef1f4; }
+#log { font-family: ui-monospace, monospace; font-size: .8rem; color: #57606a; white-space: pre-wrap; max-height: 9rem; overflow-y: auto; border: 1px dashed #d0d7de; border-radius: 6px; padding: .5rem; margin-top: .8rem; }

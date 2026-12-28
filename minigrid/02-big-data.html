@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniGrid · Big data</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<nav class="back"><a href="index.html">&larr; all demos</a></nav>
+<h1>Big data</h1>
+<p class="hint">500 generated rows — sorting, reordering and resizing stay smooth without virtualisation.</p>
+
+<div id="grid"></div>
+<p class="status" id="status"></p>
+
+<script src="minigrid.js"></script>
+<script src="data.js"></script>
+<script>
+	const t0 = performance.now();
+	new MiniGrid("#grid", {
+		columns: demoColumns(),
+		data: demoData(500),
+		onSelect: ids => { document.getElementById("status").textContent = ids.length + " selected"; },
+	});
+	document.getElementById("status").textContent =
+		"rendered 500 rows in " + (performance.now() - t0).toFixed(1) + " ms";
+</script>
+</body>
+</html>

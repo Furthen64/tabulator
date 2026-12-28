@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniGrid · Custom styling</title>
+<link rel="stylesheet" href="demo.css">
+<style>
+	/* minigrid.js injects its default stylesheet into <head> at runtime, so
+	   overrides need either higher specificity or later placement. Scoping
+	   under a wrapper class is the robust option - it beats the library's
+	   single-class selectors no matter what order things load in. */
+	.dark .minigrid table { background: #0d1117; }
+	.dark .minigrid th, .dark .minigrid td { border-color: #30363d; color: #c9d1d9; }
+	.dark .minigrid thead th { background: #161b22; }
+	.dark .minigrid tbody tr:nth-child(even) { background: #11161d; }
+	.dark .minigrid tbody tr.mg-selected { background: #1f3b57; }
+	.dark .minigrid thead th.mg-drop-target { background: #1f3b57; }
+	.dark .minigrid .mg-arrow { color: #58a6ff; }
+	body.dark { background: #010409; color: #c9d1d9; }
+</style>
+</head>
+<body class="dark">
+<nav class="back"><a href="index.html">&larr; all demos</a></nav>
+<h1>Custom styling</h1>
+<p class="hint">A dark theme built entirely from CSS overrides — the library injects sane defaults, your stylesheet wins on specificity.</p>
+
+<div id="grid"></div>
+
+<script src="minigrid.js"></script>
+<script src="data.js"></script>
+<script>
+	new MiniGrid("#grid", {
+		columns: demoColumns(),
+		data: demoData(12),
+	});
+</script>
+</body>
+</html>

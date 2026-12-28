@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniGrid · Live data</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<nav class="back"><a href="index.html">&larr; all demos</a></nav>
+<h1>Live data</h1>
+<p class="hint">Rows are replaced through <code>setData()</code>; selected ids survive as long as their rows do.</p>
+
+<div id="grid"></div>
+<div class="controls">
+	<button id="add">Add 5 rows</button>
+	<button id="remove">Remove first 5</button>
+	<button id="shuffle">Shuffle scores</button>
+	<button id="reset">Reset</button>
+</div>
+<p class="status" id="status"></p>
+
+<script src="minigrid.js"></script>
+<script src="data.js"></script>
+<script>
+	let rows = demoData(20);
+	const status = document.getElementById("status");
+	const grid = new MiniGrid("#grid", { columns: demoColumns(), data: rows });
+	const show = () => { status.textContent = rows.length + " rows, " + grid.getSelected().length + " selected"; };
+	show();
+
+	document.getElementById("add").addEventListener("click", () => {
+		rows = rows.concat(demoData(5, Date.now() & 0xffff).map((r, i) => ({ ...r, id: (rows[rows.length - 1]?.id ?? 0) + i + 1 })));
+		grid.setData(rows); show();
+	});
+	document.getElementById("remove").addEventListener("click", () => {
+		rows = rows.slice(5);
+		grid.setData(rows); show();
+	});
+	document.getElementById("shuffle").addEventListener("click", () => {
+		rows = rows.map(r => ({ ...r, score: Math.round(Math.random() * 1000) / 10 }));
+		grid.setData(rows); show();
+	});
+	document.getElementById("reset").addEventListener("click", () => {
+		rows = demoData(20);
+		grid.setData(rows); show();
+	});
+</script>
+</body>
+</html>
