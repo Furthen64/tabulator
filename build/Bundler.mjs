@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 
 import { nodeResolve } from "@rollup/plugin-node-resolve";
@@ -9,6 +10,27 @@ import {globbySync} from 'globby';
 import fs from 'fs-extra';
 
 import postcss from "rollup-plugin-postcss";
+import * as sass from 'sass';
+
+const modernSassLoader = {
+	name: 'sass',
+	test: /\.(sass|scss)$/,
+	process(){
+		const result = sass.compile(this.id, {
+			sourceMap: Boolean(this.sourceMap),
+			style: 'expanded',
+		});
+
+		for(const url of result.loadedUrls){
+			this.dependencies.add(fileURLToPath(url));
+		}
+
+		return {
+			code: result.css,
+			map: result.sourceMap ? JSON.stringify(result.sourceMap) : undefined,
+		};
+	},
+};
 
 export default class Bundler{
 	
@@ -132,6 +154,7 @@ export default class Bundler{
 						extract: true,
 						minimize: minify,
 						sourceMap: true,
+						loaders: [modernSassLoader],
 						plugins: [require('postcss-prettify')]
 					}),
 				],

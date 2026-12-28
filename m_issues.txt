@@ -1,0 +1,274 @@
+PS C:\forked\tabulator> .\build.ps1
+> npm ci
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated stable@0.1.8: Modern JS already guarantees Array#sort() is a stable sort, so this library is deprecated. See the compatibility table on MDN: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort#browser_compatibility
+npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+
+added 669 packages, and audited 670 packages in 7s
+
+103 packages are looking for funding
+  run `npm fund` for details
+
+47 vulnerabilities (1 low, 21 moderate, 24 high, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+> npm run lint
+
+> tabulator-tables@6.7.1 lint
+> eslint src --fix
+
+> npm run typecheck
+
+> tabulator-tables@6.7.1 typecheck
+> tsc --noEmit
+
+> npm run test:unit
+
+> tabulator-tables@6.7.1 test:unit
+> jest
+
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+ PASS  test/unit/modules/Popup.spec.js
+ PASS  test/unit/modules/HtmlTableImport.spec.js
+ PASS  test/unit/modules/MoveColumns.spec.js
+ PASS  test/unit/modules/Mutator.spec.js
+ PASS  test/unit/modules/Print.spec.js
+ PASS  test/unit/modules/FrozenRows.spec.js
+ PASS  test/unit/core/tools/Popup.spec.ts
+ PASS  test/unit/modules/ReactiveData.spec.js
+ PASS  test/unit/modules/Persistence.spec.js
+ PASS  test/unit/modules/SelectRow.spec.js
+ PASS  test/unit/modules/FrozenColumns.spec.js
+ PASS  test/unit/modules/Export.spec.js
+ PASS  test/unit/modules/Import.spec.js
+ PASS  test/unit/modules/DataTree.spec.js
+ PASS  test/unit/modules/Keybindings.spec.js
+ PASS  test/unit/modules/ReactiveDataReactivity.spec.js
+ PASS  test/unit/modules/MoveRows.spec.js
+ PASS  test/unit/modules/Localize.spec.js
+ PASS  test/unit/modules/Interaction.spec.js
+ PASS  test/unit/modules/Layout.spec.js
+ PASS  test/unit/core/PopupTool.spec.js
+ PASS  test/unit/modules/ColumnCalcs.spec.js
+ PASS  test/unit/modules/Download.spec.js
+ PASS  test/unit/core/rendering/VirtualDomVertical.spec.js
+ PASS  test/unit/modules/Accessor.spec.js
+ PASS  test/unit/modules/Ajax.spec.js
+ PASS  test/unit/modules/Clipboard.spec.js
+ PASS  test/unit/modules/GroupRows.spec.js
+ PASS  test/unit/modules/ResizeRows.spec.js
+ PASS  test/unit/modules/ResizeTable.spec.js
+ PASS  test/unit/modules/FillHandle.spec.js
+ PASS  test/unit/modules/ResizeColumns.spec.js
+ PASS  test/unit/modules/ReactiveDataVue3.spec.js
+ PASS  test/unit/modules/ResponsiveLayout.spec.js
+ PASS  test/unit/modules/Format.spec.js (5.026 s)
+ PASS  test/unit/core/tools/InternalEventBus.spec.js
+ PASS  test/unit/modules/Comms.spec.js
+ PASS  test/unit/modules/Filter.spec.js
+ PASS  test/unit/modules/History.spec.js
+ PASS  test/unit/modules/EditCellActivation.spec.js (5.305 s)
+ PASS  test/unit/modules/Sort.spec.js (5.245 s)
+ PASS  test/unit/modules/Menu.spec.js (5.358 s)
+  ● Console
+
+    console.error
+      The row component does not have a asymmetricMatch function, have you checked that you have the correct Tabulator module installed?
+
+      25 |                      if(name !== "then" && typeof name === "string" && !name.startsWith("_")){
+      26 |                              if(this.table.options.debugInvalidComponentFuncs){
+    > 27 |                                      console.error("The " + type + " component does not have a " + name + " function, have you checked that you have the correct Tabulator module installed?");
+         |                                              ^
+      28 |                              }
+      29 |                      }
+      30 |              }
+
+      at ComponentFunctionBinder.error [as handle] (src/js/core/tools/ComponentFunctionBinder.js:27:14)
+      at Object.handle [as get] (src/js/core/row/RowComponent.js:12:55)
+      at isAsymmetric (node_modules/@jest/expect-utils/build/index.js:146:39)
+      at eq (node_modules/@jest/expect-utils/build/index.js:258:12)
+      at equals (node_modules/@jest/expect-utils/build/index.js:142:10)
+      at isEqualValue (node_modules/expect/build/index.js:1148:70)
+      at isEqualCall (node_modules/expect/build/index.js:1149:84)
+      at node_modules/expect/build/index.js:1396:35
+          at Array.some (<anonymous>)
+      at Object.<anonymous> (node_modules/expect/build/index.js:1396:22)
+      at Object.throwingMatcher [as toHaveBeenCalledWith] (node_modules/expect/build/index.js:2235:93)
+      at Object.toHaveBeenCalledWith (test/unit/modules/Menu.spec.js:126:42)
+
+    console.error
+      The row component does not have a asymmetricMatch function, have you checked that you have the correct Tabulator module installed?
+
+      25 |                      if(name !== "then" && typeof name === "string" && !name.startsWith("_")){
+      26 |                              if(this.table.options.debugInvalidComponentFuncs){
+    > 27 |                                      console.error("The " + type + " component does not have a " + name + " function, have you checked that you have the correct Tabulator module installed?");
+         |                                              ^
+      28 |                              }
+      29 |                      }
+      30 |              }
+
+      at ComponentFunctionBinder.error [as handle] (src/js/core/tools/ComponentFunctionBinder.js:27:14)
+      at Object.handle [as get] (src/js/core/row/RowComponent.js:12:55)
+      at isAsymmetric (node_modules/@jest/expect-utils/build/index.js:146:39)
+      at asymmetricMatch (node_modules/@jest/expect-utils/build/index.js:150:23)
+      at eq (node_modules/@jest/expect-utils/build/index.js:166:28)
+      at eq (node_modules/@jest/expect-utils/build/index.js:279:194)
+      at equals (node_modules/@jest/expect-utils/build/index.js:142:10)
+      at isEqualValue (node_modules/expect/build/index.js:1148:70)
+      at isEqualCall (node_modules/expect/build/index.js:1149:84)
+      at node_modules/expect/build/index.js:1396:35
+          at Array.some (<anonymous>)
+      at Object.<anonymous> (node_modules/expect/build/index.js:1396:22)
+      at Object.throwingMatcher [as toHaveBeenCalledWith] (node_modules/expect/build/index.js:2235:93)
+      at Object.toHaveBeenCalledWith (test/unit/modules/Menu.spec.js:126:42)
+
+ PASS  test/unit/modules/SelectRange.spec.js (5.265 s)
+ PASS  test/unit/modules/Spreadsheet.spec.js (5.045 s)
+ PASS  test/unit/core/tools/Rect.spec.js
+ PASS  test/unit/modules/ColumnCalcsDefaults.spec.js
+ PASS  test/unit/modules/ColumnCalcsIntegration.spec.js
+ PASS  test/unit/modules/HeaderLocaleIntegration.spec.js
+ PASS  test/unit/modules/Page.spec.js (5.01 s)
+ PASS  test/unit/modules/Tooltip.spec.js (5.115 s)
+ PASS  test/unit/modules/FrozenRowsIntegration.spec.js
+ PASS  test/unit/modules/Validate.spec.js (5.457 s)
+ PASS  test/unit/core/ColumnManager.spec.js
+ PASS  test/unit/modules/GroupRowsDeletion.spec.js
+ PASS  test/unit/modules/Range.spec.js
+ PASS  test/unit/modules/Edit.spec.js (7.486 s)
+
+Test Suites: 56 passed, 56 total
+Tests:       576 passed, 576 total
+Snapshots:   0 total
+Time:        9.148 s
+Ran all test suites.
+> npm run build
+
+> tabulator-tables@6.7.1 prebuild
+> eslint src --fix
+
+
+> tabulator-tables@6.7.1 build
+> rollup -c build/rollup.mjs
+
+Clearing Dist Files
+Building Wrappers
+Building Production Package Bundles
+
+./src/scss/tabulator.scss → ./dist/css/tabulator.css...
+created ./dist/css/tabulator.css in 155ms
+
+./src/scss/themes/tabulator_midnight.scss → ./dist/css/tabulator_midnight.css...
+created ./dist/css/tabulator_midnight.css in 66ms
+
+./src/scss/themes/tabulator_modern.scss → ./dist/css/tabulator_modern.css...
+created ./dist/css/tabulator_modern.css in 54ms
+
+./src/scss/themes/tabulator_simple.scss → ./dist/css/tabulator_simple.css...
+created ./dist/css/tabulator_simple.css in 41ms
+
+./src/scss/themes/tabulator_site.scss → ./dist/css/tabulator_site.css...
+created ./dist/css/tabulator_site.css in 43ms
+
+./src/scss/themes/tabulator_site_dark.scss → ./dist/css/tabulator_site_dark.css...
+created ./dist/css/tabulator_site_dark.css in 44ms
+
+./src/scss/themes/bootstrap/tabulator_bootstrap3.scss → ./dist/css/tabulator_bootstrap3.css...
+created ./dist/css/tabulator_bootstrap3.css in 51ms
+
+./src/scss/themes/bootstrap/tabulator_bootstrap4.scss → ./dist/css/tabulator_bootstrap4.css...
+created ./dist/css/tabulator_bootstrap4.css in 62ms
+
+./src/scss/themes/bootstrap/tabulator_bootstrap5.scss → ./dist/css/tabulator_bootstrap5.css...
+created ./dist/css/tabulator_bootstrap5.css in 70ms
+
+./src/scss/themes/bulma/tabulator_bulma.scss → ./dist/css/tabulator_bulma.css...
+created ./dist/css/tabulator_bulma.css in 40ms
+
+./src/scss/themes/materialize/tabulator_materialize.scss → ./dist/css/tabulator_materialize.css...
+created ./dist/css/tabulator_materialize.css in 35ms
+
+./src/scss/themes/semanticui/tabulator_semanticui.scss → ./dist/css/tabulator_semanticui.css...
+created ./dist/css/tabulator_semanticui.css in 93ms
+
+./src/scss/tabulator.scss → ./dist/css/tabulator.min.css...
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+Browserslist: browsers data (caniuse-lite) is 15 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+created ./dist/css/tabulator.min.css in 446ms
+
+./src/scss/themes/tabulator_midnight.scss → ./dist/css/tabulator_midnight.min.css...
+created ./dist/css/tabulator_midnight.min.css in 112ms
+
+./src/scss/themes/tabulator_modern.scss → ./dist/css/tabulator_modern.min.css...
+created ./dist/css/tabulator_modern.min.css in 90ms
+
+./src/scss/themes/tabulator_simple.scss → ./dist/css/tabulator_simple.min.css...
+created ./dist/css/tabulator_simple.min.css in 68ms
+
+./src/scss/themes/tabulator_site.scss → ./dist/css/tabulator_site.min.css...
+created ./dist/css/tabulator_site.min.css in 76ms
+
+./src/scss/themes/tabulator_site_dark.scss → ./dist/css/tabulator_site_dark.min.css...
+created ./dist/css/tabulator_site_dark.min.css in 78ms
+
+./src/scss/themes/bootstrap/tabulator_bootstrap3.scss → ./dist/css/tabulator_bootstrap3.min.css...
+created ./dist/css/tabulator_bootstrap3.min.css in 73ms
+
+./src/scss/themes/bootstrap/tabulator_bootstrap4.scss → ./dist/css/tabulator_bootstrap4.min.css...
+created ./dist/css/tabulator_bootstrap4.min.css in 95ms
+
+./src/scss/themes/bootstrap/tabulator_bootstrap5.scss → ./dist/css/tabulator_bootstrap5.min.css...
+created ./dist/css/tabulator_bootstrap5.min.css in 120ms
+
+./src/scss/themes/bulma/tabulator_bulma.scss → ./dist/css/tabulator_bulma.min.css...
+created ./dist/css/tabulator_bulma.min.css in 74ms
+
+./src/scss/themes/materialize/tabulator_materialize.scss → ./dist/css/tabulator_materialize.min.css...
+created ./dist/css/tabulator_materialize.min.css in 71ms
+
+./src/scss/themes/semanticui/tabulator_semanticui.scss → ./dist/css/tabulator_semanticui.min.css...
+created ./dist/css/tabulator_semanticui.min.css in 107ms
+
+src/js/builds/esm.js → dist/js/tabulator_esm.js, dist/js/tabulator_esm.mjs...
+created dist/js/tabulator_esm.js, dist/js/tabulator_esm.mjs in 977ms
+
+src/js/builds/esm.js → dist/js/tabulator_esm.min.js, dist/js/tabulator_esm.min.mjs...
+created dist/js/tabulator_esm.min.js, dist/js/tabulator_esm.min.mjs in 2s
+
+src/js/builds/usd.js → dist/js/tabulator.js...
+created dist/js/tabulator.js in 691ms
+
+src/js/builds/usd.js → dist/js/tabulator.min.js...
+created dist/js/tabulator.min.js in 1.8s
+PS C:\forked\tabulator>

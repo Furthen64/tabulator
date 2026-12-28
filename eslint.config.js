@@ -32,6 +32,7 @@ module.exports = defineConfig([{
 		"no-unused-vars": ["warn", {
 			"vars": "all",
 			"args": "none",
+			"caughtErrors": "none",
 			"ignoreRestSiblings": false,
 		}],
 
