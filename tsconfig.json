@@ -13,5 +13,5 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["jest", "node"]
   },
-  "include": ["test/unit/**/*.ts", "src/js/**/*.js"]
+  "include": ["test/unit/**/*.ts"]
 }
