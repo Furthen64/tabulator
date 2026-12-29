@@ -30,6 +30,9 @@
 				level += 2 + Math.floor(rand() * 3);
 				if (level > 20) level = Math.round(rand() * 2); // reset
 			}
+			// two full sine periods, +/-10, for the bipolar wave column
+			var sine = [];
+			for (var s = 0; s < 24; s++) sine.push(Math.round(Math.sin(s / 24 * Math.PI * 4) * 10));
 			rows.push({
 				id: i + 1,
 				name: FIRST[Math.floor(rand() * FIRST.length)] + " " + LAST[Math.floor(rand() * LAST.length)],
@@ -39,6 +42,7 @@
 				joined: year + "-" + month + "-" + day,
 				activity: activity,
 				ramp: ramp,
+				sine: sine,
 			});
 		}
 		return rows;

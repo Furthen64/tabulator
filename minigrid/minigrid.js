@@ -15,10 +15,13 @@
  * API:
  *   new MiniGrid(container, options)  container: element or CSS selector
  *     options.columns  [{ key, title, width?, num?, spark?, live? }]
- *                      num = right-align; spark = true|"line"|"bar"|"step"
- *                      draws a tiny canvas chart from an array value (like
- *                      the old Tabulator jQuery-Sparklines demos, but no
- *                      libraries); "step" draws a staircase. live = true
+ *                      num = right-align; spark = true|"line"|"bar"|"step"|
+ *                      "area"|"wave" draws a tiny canvas chart from an array
+ *                      value (like the old Tabulator jQuery-Sparklines demos,
+ *                      but no libraries): "step" = staircase, "area" = fill
+ *                      under the curve down to the bottom, "wave" = bipolar
+ *                      signal scaled around a 0-reference line in the middle.
+ *                      live = true
  *                      appends a fresh random value to the array every
  *                      tick and repaints just that column's canvases
  *                      (mutates the row arrays in place - demo-friendly)
@@ -272,6 +275,40 @@ class MiniGrid {
 				const base = h - pad;
 				ctx.fillRect(cx - bw / 2, Math.min(y(values[i]), base), bw, Math.abs(base - y(values[i])) || 1);
 			}
+			return;
+		}
+		if (type === "area") {
+			// filled region from the curve down to the bottom edge, then the
+			// outline stroked on top so the edge stays crisp
+			ctx.beginPath();
+			values.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+			ctx.lineTo(x(values.length - 1), h);
+			ctx.lineTo(x(0), h);
+			ctx.closePath();
+			ctx.fillStyle = "rgba(9,105,218,.18)";
+			ctx.fill();
+			ctx.beginPath();
+			values.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+			ctx.stroke();
+			return;
+		}
+		if (type === "wave") {
+			// bipolar signal: scale around zero so the 0-voltage reference sits
+			// exactly in the vertical middle, with a grey guide line across it
+			const peak = Math.max(...values.map(Math.abs)) || 1;
+			const mid = h / 2;
+			const yw = v => mid - (v / peak) * (mid - pad);
+			ctx.lineWidth = 1;
+			ctx.strokeStyle = "#d0d7de";
+			ctx.beginPath();
+			ctx.moveTo(0, mid);
+			ctx.lineTo(w, mid);
+			ctx.stroke();
+			ctx.lineWidth = 1.5;
+			ctx.strokeStyle = "#0969da";
+			ctx.beginPath();
+			values.forEach((v, i) => i ? ctx.lineTo(x(i), yw(v)) : ctx.moveTo(x(i), yw(v)));
+			ctx.stroke();
 			return;
 		}
 		if (type === "step") {
