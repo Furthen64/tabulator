@@ -14,17 +14,23 @@
  *
  * API:
  *   new MiniGrid(container, options)  container: element or CSS selector
- *     options.columns  [{ key, title, width?, num?, spark? }]
- *                      num = right-align; spark = true|"line"|"bar" draws a
- *                      tiny canvas chart from an array value (like the old
- *                      Tabulator jQuery-Sparklines demos, but no libraries)
+ *     options.columns  [{ key, title, width?, num?, spark?, live? }]
+ *                      num = right-align; spark = true|"line"|"bar"|"step"
+ *                      draws a tiny canvas chart from an array value (like
+ *                      the old Tabulator jQuery-Sparklines demos, but no
+ *                      libraries); "step" draws a staircase. live = true
+ *                      appends a fresh random value to the array every
+ *                      tick and repaints just that column's canvases
+ *                      (mutates the row arrays in place - demo-friendly)
  *     options.data     array of row objects
+ *     options.liveMs   live update interval in ms (default 1000)
  *     options.idKey    field holding unique row ids (default "id"; falls back
  *                      to the row index when missing)
  *     options.onSelect fired after every selection change with the selected ids
  *   grid.setData(rows)      replace the data (selection is pruned to surviving ids)
  *   grid.getSelected()      array of selected row ids
  *   grid.clearSelection()   deselect everything and re-render
+ *   grid.destroy()          stop live timers and empty the container
  */
 (function (root, factory) {
 	if (typeof module === "object" && typeof module.exports !== "undefined") {
@@ -79,6 +85,8 @@ class MiniGrid {
 		this.data = options.data || [];
 		this.idKey = options.idKey || "id";
 		this.onSelect = typeof options.onSelect === "function" ? options.onSelect : null;
+		this.liveMs = options.liveMs || 1000;
+		this._timer = null;
 		this._order = this.columns.map((_, i) => i); // display order of column indices
 		this._widths = this.columns.map(c => c.width || 120);
 		this._sortCol = null;
@@ -86,6 +94,35 @@ class MiniGrid {
 		this._selected = new Set();
 		injectStyle(this.el.ownerDocument);
 		this.render();
+		this._initLive();
+	}
+
+	// (re)start the live-update interval if any column opts in. Row/cell
+	// lookups go through data-ri/data-ci attributes, which render() refreshes.
+	_initLive() {
+		clearInterval(this._timer);
+		this._timer = null;
+		if (!this.columns.some(c => c.spark && c.live)) return;
+		this._timer = setInterval(() => this._tick(), this.liveMs);
+	}
+
+	_tick() {
+		for (const cv of this.el.querySelectorAll("canvas.mg-spark[data-ci]")) {
+			const col = this.columns[Number(cv.dataset.ci)];
+			if (!col || !col.live) continue;
+			const tr = cv.closest("tr");
+			const row = tr && this.data[Number(tr.dataset.ri)];
+			if (!row || !Array.isArray(row[col.key])) continue;
+			row[col.key].push(Math.round(Math.random() * 20)); // shift+push: rolling window
+			row[col.key].shift();
+			this._drawSpark(cv, row[col.key], typeof col.spark === "string" ? col.spark : "line");
+		}
+	}
+
+	destroy() {
+		clearInterval(this._timer);
+		this._timer = null;
+		this.el.innerHTML = "";
 	}
 
 	idOf(row, index) {
@@ -97,6 +134,7 @@ class MiniGrid {
 		const alive = new Set(this.data.map((r, i) => this.idOf(r, i)));
 		this._selected = new Set([...this._selected].filter(id => alive.has(id)));
 		this.render();
+		this._initLive(); // row indices changed; restart against the new data
 	}
 
 	getSelected() {
@@ -145,13 +183,14 @@ class MiniGrid {
 		const rendered = this.visibleRows();
 		for (const [row, index] of rendered) {
 			const id = this.idOf(row, index);
-			html += `<tr data-id="${esc(id)}" class="${this._selected.has(id) ? "mg-selected" : ""}">`;
+			html += `<tr data-id="${esc(id)}" data-ri="${index}" class="${this._selected.has(id) ? "mg-selected" : ""}">`;
 			html += `<td class="mg-sel"><input type="checkbox" data-mg="row" data-id="${esc(id)}" ${this._selected.has(id) ? "checked" : ""} aria-label="Select row ${esc(id)}"></td>`;
-			for (const col of cols) {
+			this._order.forEach((ci, pos) => {
+				const col = this.columns[ci];
 				html += col.spark
-					? '<td class="mg-sparkcell"><canvas class="mg-spark"></canvas></td>'
+					? `<td class="mg-sparkcell"><canvas class="mg-spark" data-ci="${ci}"></canvas></td>`
 					: `<td class="${col.num ? "mg-num" : ""}">${row[col.key] == null ? "" : esc(row[col.key])}</td>`;
-			}
+			});
 			html += "</tr>";
 		}
 		html += "</tbody></table>";
@@ -233,6 +272,17 @@ class MiniGrid {
 				const base = h - pad;
 				ctx.fillRect(cx - bw / 2, Math.min(y(values[i]), base), bw, Math.abs(base - y(values[i])) || 1);
 			}
+			return;
+		}
+		if (type === "step") {
+			// staircase: horizontal run at the old level, then vertical jump
+			ctx.beginPath();
+			ctx.moveTo(x(0), y(values[0]));
+			for (let i = 1; i < values.length; i++) {
+				ctx.lineTo(x(i), y(values[i - 1]));
+				ctx.lineTo(x(i), y(values[i]));
+			}
+			ctx.stroke();
 			return;
 		}
 		ctx.beginPath();

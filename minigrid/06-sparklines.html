@@ -9,7 +9,7 @@
 <body>
 <nav class="back"><a href="index.html">&larr; all demos</a></nav>
 <h1>Sparklines</h1>
-<p class="hint">Tiny in-cell charts drawn on a plain canvas - the modern replacement for what the old Tabulator demos did with jQuery Sparklines. Set <code>spark:true</code> (line) or <code>spark:"bar"</code> on a column whose value is an array of numbers.</p>
+<p class="hint">Tiny in-cell charts drawn on a plain canvas - the modern replacement for what the old Tabulator demos did with jQuery Sparklines. Column options: <code>spark:true</code> (line), <code>spark:"bar"</code>, <code>spark:"step"</code> (staircase) and <code>live:true</code> to append a fresh value every second (<code>liveMs</code> to change the interval).</p>
 
 <div id="grid"></div>
 
@@ -18,12 +18,15 @@
 <script>
 	new MiniGrid("#grid", {
 		columns: [
-			{ key: "name", title: "Name", width: 200 },
-			{ key: "activity", title: "Activity", width: 160, spark: true },
-			{ key: "activity", title: "Trend", width: 160, spark: "bar" },
-			{ key: "score", title: "Score", width: 90, num: true },
+			{ key: "name", title: "Name", width: 170 },
+			{ key: "activity", title: "Activity", width: 140, spark: true },
+			{ key: "ramp", title: "Ramp", width: 150, spark: "step" },
+			{ key: "trend", title: "Trend", width: 140, spark: "bar" },
+			{ key: "feed", title: "Live feed", width: 150, spark: true, live: true },
+			{ key: "score", title: "Score", width: 80, num: true },
 		],
-		data: demoData(12),
+		data: demoData(12).map(r => ({ ...r, trend: r.activity.slice(), feed: Array.from({ length: 16 }, () => Math.round(Math.random() * 20)) })),
+		liveMs: 1000,
 	});
 </script>
 </body>

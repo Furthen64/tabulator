@@ -23,6 +23,13 @@
 			var day = String(1 + Math.floor(rand() * 28)).padStart(2, "0");
 			var activity = [];
 			for (var j = 0; j < 12; j++) activity.push(Math.round(rand() * 20));
+			// sawtooth ramp: climbs in steps of 2-4, resets to ~0 when it tops out
+			var ramp = [], level = Math.round(rand() * 4);
+			for (var k = 0; k < 16; k++) {
+				ramp.push(level);
+				level += 2 + Math.floor(rand() * 3);
+				if (level > 20) level = Math.round(rand() * 2); // reset
+			}
 			rows.push({
 				id: i + 1,
 				name: FIRST[Math.floor(rand() * FIRST.length)] + " " + LAST[Math.floor(rand() * LAST.length)],
@@ -31,6 +38,7 @@
 				score: Math.round(rand() * 1000) / 10,
 				joined: year + "-" + month + "-" + day,
 				activity: activity,
+				ramp: ramp,
 			});
 		}
 		return rows;
