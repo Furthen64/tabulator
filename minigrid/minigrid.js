@@ -26,7 +26,13 @@
  *                      tick and repaints just that column's canvases
  *                      (mutates the row arrays in place - demo-friendly)
  *     options.data     array of row objects
+ *     options.pageSize rows per page; enables the First/Prev/n/Next/Last pager
  *     options.liveMs   live update interval in ms (default 1000)
+ *
+ * Keyboard (container gets tabindex=0, click or Tab into it):
+ *   Up/Down        move the row cursor          Shift+Up/Down  extend selection
+ *   Home/End       first/last row               Space          toggle row selection
+ *   Ctrl/Cmd+A     select all visible rows      Escape         clear selection
  *     options.idKey    field holding unique row ids (default "id"; falls back
  *                      to the row index when missing)
  *     options.onSelect fired after every selection change with the selected ids
@@ -55,6 +61,17 @@ const CSS = `
 .minigrid thead th.mg-drop-target { background:#ddf4ff; }
 .minigrid tbody tr:nth-child(even) { background:#fafbfc; }
 .minigrid tbody tr.mg-selected { background:#ddf4ff; }
+/* keyboard row cursor: inset ring on every cell of the active row */
+.minigrid tbody tr.mg-cursor td { box-shadow:inset 0 0 0 1.5px #0969da; }
+[data-minigrid]:focus { outline:2px solid rgba(9,105,218,.45); outline-offset:2px; }
+/* pagination footer */
+.minigrid .mg-pager { display:flex; gap:.35rem; align-items:center; margin-top:.55rem; flex-wrap:wrap; }
+.minigrid .mg-pager button { font:inherit; padding:.15rem .55rem; border:1px solid #d0d7de; border-radius:5px; background:#fff; cursor:pointer; }
+.minigrid .mg-pager button:hover:not(:disabled) { background:#eef1f4; }
+.minigrid .mg-pager button:disabled { opacity:.45; cursor:default; }
+.minigrid .mg-pager button.mg-current { background:#0969da; border-color:#0969da; color:#fff; }
+.minigrid .mg-pager .mg-gap { color:#57606a; padding:0 .1rem; }
+.minigrid .mg-pager .mg-info { color:#57606a; margin-left:auto; }
 .minigrid td.mg-num, .minigrid th.mg-num { text-align:right; }
 .minigrid th.mg-sel, .minigrid td.mg-sel { width:36px; text-align:center; padding:6px 4px; }
 .minigrid td.mg-sparkcell { padding:4px 8px; }
@@ -88,14 +105,23 @@ class MiniGrid {
 		this.data = options.data || [];
 		this.idKey = options.idKey || "id";
 		this.onSelect = typeof options.onSelect === "function" ? options.onSelect : null;
+		this.pageSize = options.pageSize || 0;
 		this.liveMs = options.liveMs || 1000;
 		this._timer = null;
+		this._page = 1;
+		this._cursorId = null;   // row under the keyboard cursor (any type)
+		this._anchorId = null;   // shift+arrow range anchor
 		this._order = this.columns.map((_, i) => i); // display order of column indices
 		this._widths = this.columns.map(c => c.width || 120);
 		this._sortCol = null;
 		this._sortDir = 1;
 		this._selected = new Set();
 		injectStyle(this.el.ownerDocument);
+		// focusable container so keyboard selection survives re-renders
+		// (the inner wrapper is replaced on every render, the container is not)
+		this.el.tabIndex = 0;
+		this.el.setAttribute("data-minigrid", "");
+		this.el.addEventListener("keydown", e => this._onKey(e));
 		this.render();
 		this._initLive();
 	}
@@ -183,10 +209,16 @@ class MiniGrid {
 			html += `<th data-pos="${pos}" aria-sort="${sortAttr}" class="${col.num ? "mg-num" : ""}">${esc(col.title)}<span class="mg-arrow"></span><span class="mg-resizer"></span></th>`;
 		});
 		html += "</tr></thead><tbody>";
-		const rendered = this.visibleRows();
+		let rendered = this.visibleRows(); // sorted, all rows
+		if (this.pageSize) {
+			const pages = Math.max(1, Math.ceil(rendered.length / this.pageSize));
+			this._page = Math.min(Math.max(1, this._page), pages); // clamp after setData/sort
+			rendered = rendered.slice((this._page - 1) * this.pageSize, this._page * this.pageSize);
+		}
 		for (const [row, index] of rendered) {
 			const id = this.idOf(row, index);
-			html += `<tr data-id="${esc(id)}" data-ri="${index}" class="${this._selected.has(id) ? "mg-selected" : ""}">`;
+			const cls = [this._selected.has(id) ? "mg-selected" : "", this._isCursor(id) ? "mg-cursor" : ""].filter(Boolean).join(" ");
+			html += `<tr data-id="${esc(id)}" data-ri="${index}" class="${cls}">`;
 			html += `<td class="mg-sel"><input type="checkbox" data-mg="row" data-id="${esc(id)}" ${this._selected.has(id) ? "checked" : ""} aria-label="Select row ${esc(id)}"></td>`;
 			this._order.forEach((ci, pos) => {
 				const col = this.columns[ci];
@@ -197,6 +229,7 @@ class MiniGrid {
 			html += "</tr>";
 		}
 		html += "</tbody></table>";
+		if (this.pageSize) html += this._pagerHtml(this.visibleRows().length);
 		this.el.innerHTML = `<div class="minigrid">${html}</div>`;
 
 		// paint sparkline canvases now that they are in the DOM (canvases appear
@@ -229,6 +262,89 @@ class MiniGrid {
 				if (cb.checked) this._selected.add(id); else this._selected.delete(id);
 				this._changed();
 			}));
+		this.el.querySelectorAll("[data-mg-page]").forEach(b =>
+			b.addEventListener("click", () => {
+				const p = Number(b.dataset.mgPage);
+				if (p >= 1 && p !== this._page) { this._page = p; this.render(); }
+			}));
+	}
+
+	// cursor identity survives sorts/pages because it is stored as the row id
+	_isCursor(id) {
+		return this._cursorId != null && String(this._cursorId) === String(id);
+	}
+
+	_pagerHtml(total) {
+		const pages = Math.max(1, Math.ceil(total / this.pageSize));
+		const c = this._page;
+		const btn = (label, page, cur = false, dis = false) =>
+			`<button type="button" data-mg-page="${page}"${cur ? ' class="mg-current" aria-current="page"' : ""}${dis ? " disabled" : ""}>${label}</button>`;
+		let out = '<div class="mg-pager">';
+		out += btn("&laquo;", 1, false, c === 1) + btn("&lsaquo;", Math.max(1, c - 1), false, c === 1);
+		// window of at most five page numbers with ellipsis gaps
+		const s = Math.max(1, Math.min(c - 2, pages - 4));
+		const e = Math.min(pages, Math.max(s + 4, c + 2));
+		if (s > 1) out += btn("1", 1) + (s > 2 ? '<span class="mg-gap">&hellip;</span>' : "");
+		for (let p = s; p <= e; p++) out += btn(String(p), p, p === c);
+		if (e < pages) out += (e < pages - 1 ? '<span class="mg-gap">&hellip;</span>' : "") + btn(String(pages), pages);
+		out += btn("&rsaquo;", Math.min(pages, c + 1), false, c === pages) + btn("&raquo;", pages, false, c === pages);
+		const start = total ? (c - 1) * this.pageSize + 1 : 0;
+		const end = Math.min(total, c * this.pageSize);
+		out += `<span class="mg-info">Showing ${start}&ndash;${end} of ${total}</span></div>`;
+		return out;
+	}
+
+	// keyboard row selection: see the usage docs at the top of this file
+	_onKey(e) {
+		// form controls inside the grid keep their native keyboard behaviour
+		// (e.g. Space on a focused row checkbox must not double-toggle)
+		if (e.target !== this.el && e.target.closest?.("input,select,textarea,button,a")) return;
+		const rows = [...this.el.querySelectorAll("tbody tr")];
+		if (!rows.length) return;
+		const ids = rows.map(tr => tr.dataset.id); // strings, as rendered
+		let ci = rows.findIndex(tr => tr.classList.contains("mg-cursor"));
+		const anchorIdx = () => rows.findIndex(tr => String(tr.dataset.id) === String(this._anchorId));
+		const move = (target, extend) => {
+			target = Math.min(rows.length - 1, Math.max(0, target));
+			if (extend && this._anchorId != null) {
+				const ai = anchorIdx();
+				const [lo, hi] = ai >= 0 ? [Math.min(ai, target), Math.max(ai, target)] : [ci, target];
+				for (let i = Math.max(0, lo); i <= hi; i++) this._selected.add(this._coerceId(ids[i]));
+			} else {
+				this._anchorId = ids[target];
+			}
+			this._cursorId = ids[target];
+			this._changed();
+		};
+		switch (e.key) {
+			case "ArrowDown": move(ci < 0 ? 0 : ci + 1, e.shiftKey); break;
+			case "ArrowUp": move(ci < 0 ? rows.length - 1 : ci - 1, e.shiftKey); break;
+			case "Home": move(0, e.shiftKey); break;
+			case "End": move(rows.length - 1, e.shiftKey); break;
+			case " ": { // Space toggles the cursor row and re-anchors there
+				if (ci < 0) return;
+				e.preventDefault();
+				const id = this._coerceId(ids[ci]);
+				if (this._selected.has(id)) this._selected.delete(id); else this._selected.add(id);
+				this._anchorId = ids[ci];
+				this._changed();
+				return;
+			}
+			case "a": case "A":
+				if (!(e.ctrlKey || e.metaKey)) return;
+				e.preventDefault();
+				ids.forEach(raw => this._selected.add(this._coerceId(raw)));
+				this._changed();
+				return;
+			case "Escape":
+				this.clearSelection();
+				return;
+			default: return;
+		}
+		e.preventDefault();
+		// keep the cursor row in view after the re-render replaced the DOM
+		const cur = this.el.querySelector("tbody tr.mg-cursor");
+		if (typeof cur?.scrollIntoView === "function") cur.scrollIntoView({ block: "nearest" });
 	}
 
 	// ids arrive as strings from dataset attributes; recover the original value

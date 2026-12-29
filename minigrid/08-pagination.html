@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniGrid · Pagination</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<nav class="back"><a href="index.html">&larr; all demos</a></nav>
+<h1>Pagination</h1>
+<p class="hint">Set <code>pageSize</code> to get a First / Prev / n / Next / Last footer. Selection survives page changes, sorting applies before paging, and the current page clamps itself when data shrinks.</p>
+
+<div id="grid"></div>
+<div class="controls">
+	<button id="shrink">Shrink data (25 rows)</button>
+	<button id="grow">Restore (60 rows)</button>
+</div>
+<p class="status" id="status"></p>
+
+<script src="minigrid.js"></script>
+<script src="data.js"></script>
+<script>
+	const status = document.getElementById("status");
+	let full = demoData(60);
+	const grid = new MiniGrid("#grid", {
+		columns: demoColumns(),
+		data: full,
+		pageSize: 8,
+		onSelect: ids => { status.textContent = ids.length + " selected across all pages"; },
+	});
+	status.textContent = "0 selected across all pages";
+
+	document.getElementById("shrink").addEventListener("click", () => {
+		full = full.slice(0, 25);
+		grid.setData(full); // page clamps if we were past the end
+	});
+	document.getElementById("grow").addEventListener("click", () => {
+		full = demoData(60);
+		grid.setData(full);
+	});
+</script>
+</body>
+</html>

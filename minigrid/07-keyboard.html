@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniGrid · Keyboard selection</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<nav class="back"><a href="index.html">&larr; all demos</a></nav>
+<h1>Keyboard selection</h1>
+<p class="hint">Click the grid (or press <kbd>Tab</kbd>) to focus it, then:</p>
+<ul class="keys">
+	<li><kbd>&uarr;</kbd> / <kbd>&darr;</kbd> move the row cursor</li>
+	<li><kbd>Shift</kbd>+<kbd>&uarr;</kbd>/<kbd>&darr;</kbd> extend the selection from the anchor row</li>
+	<li><kbd>Space</kbd> toggle the cursor row &middot; <kbd>Home</kbd>/<kbd>End</kbd> jump to first/last</li>
+	<li><kbd>Ctrl</kbd>/<kbd>&#8984;</kbd>+<kbd>A</kbd> select all rows &middot; <kbd>Esc</kbd> clear</li>
+</ul>
+
+<div id="grid"></div>
+<p class="status" id="status"></p>
+
+<script src="minigrid.js"></script>
+<script src="data.js"></script>
+<script>
+	const status = document.getElementById("status");
+	new MiniGrid("#grid", {
+		columns: demoColumns(),
+		data: demoData(20),
+		onSelect: ids => { status.textContent = ids.length + " selected" + (ids.length ? ": [" + ids.join(", ") + "]" : ""); },
+	});
+	status.textContent = "0 selected - focus the grid and try the keys above";
+</script>
+</body>
+</html>
