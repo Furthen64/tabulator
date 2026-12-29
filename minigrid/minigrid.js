@@ -14,7 +14,10 @@
  *
  * API:
  *   new MiniGrid(container, options)  container: element or CSS selector
- *     options.columns  [{ key, title, width?, num? }]  num = right-align
+ *     options.columns  [{ key, title, width?, num?, spark? }]
+ *                      num = right-align; spark = true|"line"|"bar" draws a
+ *                      tiny canvas chart from an array value (like the old
+ *                      Tabulator jQuery-Sparklines demos, but no libraries)
  *     options.data     array of row objects
  *     options.idKey    field holding unique row ids (default "id"; falls back
  *                      to the row index when missing)
@@ -43,6 +46,8 @@ const CSS = `
 .minigrid tbody tr.mg-selected { background:#ddf4ff; }
 .minigrid td.mg-num, .minigrid th.mg-num { text-align:right; }
 .minigrid th.mg-sel, .minigrid td.mg-sel { width:36px; text-align:center; padding:6px 4px; }
+.minigrid td.mg-sparkcell { padding:4px 8px; }
+.minigrid canvas.mg-spark { display:block; width:100%; height:26px; }
 /* Sort indicator: zero-sized span drawn as a CSS triangle, exactly like
    Tabulator's .tabulator-arrow - grey when unsorted, accent-coloured and
    flipped by the aria-sort state on the header. */
@@ -135,15 +140,31 @@ class MiniGrid {
 			html += `<th data-pos="${pos}" aria-sort="${sortAttr}" class="${col.num ? "mg-num" : ""}">${esc(col.title)}<span class="mg-arrow"></span><span class="mg-resizer"></span></th>`;
 		});
 		html += "</tr></thead><tbody>";
-		for (const [row, index] of this.visibleRows()) {
+		const rendered = this.visibleRows();
+		for (const [row, index] of rendered) {
 			const id = this.idOf(row, index);
 			html += `<tr data-id="${esc(id)}" class="${this._selected.has(id) ? "mg-selected" : ""}">`;
 			html += `<td class="mg-sel"><input type="checkbox" data-mg="row" data-id="${esc(id)}" ${this._selected.has(id) ? "checked" : ""} aria-label="Select row ${esc(id)}"></td>`;
-			for (const col of cols) html += `<td class="${col.num ? "mg-num" : ""}">${row[col.key] == null ? "" : esc(row[col.key])}</td>`;
+			for (const col of cols) {
+				html += col.spark
+					? '<td class="mg-sparkcell"><canvas class="mg-spark"></canvas></td>'
+					: `<td class="${col.num ? "mg-num" : ""}">${row[col.key] == null ? "" : esc(row[col.key])}</td>`;
+			}
 			html += "</tr>";
 		}
 		html += "</tbody></table>";
 		this.el.innerHTML = `<div class="minigrid">${html}</div>`;
+
+		// paint sparkline canvases now that they are in the DOM (canvases appear
+		// in document order: row by row, spark columns left to right)
+		const canvases = this.el.querySelectorAll("tbody canvas.mg-spark");
+		let ci = 0;
+		for (const [row] of rendered) {
+			for (const col of cols) {
+				if (!col.spark) continue;
+				this._drawSpark(canvases[ci++], Array.isArray(row[col.key]) ? row[col.key] : [], typeof col.spark === "string" ? col.spark : "line");
+			}
+		}
 
 		const all = this.el.querySelector('[data-mg="selectAll"]');
 		all.checked = this.data.length > 0 && this._selected.size === this.data.length;
@@ -174,6 +195,47 @@ class MiniGrid {
 			if (id !== undefined && String(id) === raw) return id;
 		}
 		return raw;
+	}
+
+	// Draw a tiny line/bar chart into a cell canvas. Replaces what the old
+	// Tabulator demos did with jQuery Sparklines - plain Canvas2D, no deps.
+	_drawSpark(canvas, values, type) {
+		if (!canvas || !values.length) return;
+		const win = this.el.ownerDocument.defaultView;
+		const dpr = (win && win.devicePixelRatio) || 1;
+		let w = canvas.getBoundingClientRect ? canvas.getBoundingClientRect().width : 0;
+		if (!w || !isFinite(w)) w = 140; // jsdom / detached: fall back to a sane size
+		const h = 26, pad = 3;
+		canvas.width = Math.round(w * dpr);
+		canvas.height = Math.round(h * dpr);
+		let ctx = null;
+		try { ctx = canvas.getContext("2d"); } catch (e) { /* jsdom without canvas support */ }
+		if (!ctx) return;
+		ctx.scale(dpr, dpr);
+
+		const min = Math.min(...values), max = Math.max(...values);
+		const span = (max - min) || 1;
+		const x = i => pad + (i / Math.max(values.length - 1, 1)) * (w - pad * 2);
+		const y = v => h - pad - ((v - min) / span) * (h - pad * 2);
+		ctx.lineWidth = 1.5;
+		ctx.strokeStyle = "#0969da";
+		ctx.fillStyle = "#0969da";
+
+		if (type === "bar") {
+			// even slots across the width (not centred on line-chart points,
+			// which would push the first/last bars off-canvas)
+			const slot = (w - pad * 2) / values.length;
+			const bw = Math.max(2, slot * 0.7);
+			for (let i = 0; i < values.length; i++) {
+				const cx = pad + slot * (i + 0.5);
+				const base = h - pad;
+				ctx.fillRect(cx - bw / 2, Math.min(y(values[i]), base), bw, Math.abs(base - y(values[i])) || 1);
+			}
+			return;
+		}
+		ctx.beginPath();
+		values.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+		ctx.stroke();
 	}
 
 	// which column header (if any) contains the given viewport point?

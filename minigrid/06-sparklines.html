@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniGrid · Sparklines</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<nav class="back"><a href="index.html">&larr; all demos</a></nav>
+<h1>Sparklines</h1>
+<p class="hint">Tiny in-cell charts drawn on a plain canvas - the modern replacement for what the old Tabulator demos did with jQuery Sparklines. Set <code>spark:true</code> (line) or <code>spark:"bar"</code> on a column whose value is an array of numbers.</p>
+
+<div id="grid"></div>
+
+<script src="minigrid.js"></script>
+<script src="data.js"></script>
+<script>
+	new MiniGrid("#grid", {
+		columns: [
+			{ key: "name", title: "Name", width: 200 },
+			{ key: "activity", title: "Activity", width: 160, spark: true },
+			{ key: "activity", title: "Trend", width: 160, spark: "bar" },
+			{ key: "score", title: "Score", width: 90, num: true },
+		],
+		data: demoData(12),
+	});
+</script>
+</body>
+</html>

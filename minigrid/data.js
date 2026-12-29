@@ -21,6 +21,8 @@
 			var year = 2015 + Math.floor(rand() * 9);
 			var month = String(1 + Math.floor(rand() * 12)).padStart(2, "0");
 			var day = String(1 + Math.floor(rand() * 28)).padStart(2, "0");
+			var activity = [];
+			for (var j = 0; j < 12; j++) activity.push(Math.round(rand() * 20));
 			rows.push({
 				id: i + 1,
 				name: FIRST[Math.floor(rand() * FIRST.length)] + " " + LAST[Math.floor(rand() * LAST.length)],
@@ -28,6 +30,7 @@
 				city: CITIES[Math.floor(rand() * CITIES.length)],
 				score: Math.round(rand() * 1000) / 10,
 				joined: year + "-" + month + "-" + day,
+				activity: activity,
 			});
 		}
 		return rows;
