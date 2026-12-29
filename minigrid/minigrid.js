@@ -39,7 +39,9 @@ const CSS = `
 .minigrid table { border-collapse:collapse; table-layout:fixed; width:100%; }
 .minigrid th, .minigrid td { border:1px solid #d0d7de; padding:6px 10px; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .minigrid thead th { background:#f6f8fa; position:relative; user-select:none; cursor:pointer; }
-.minigrid thead th .mg-resizer { position:absolute; top:0; right:-4px; width:8px; height:100%; cursor:col-resize; z-index:1; }
+/* Fully inside the header: th clips overflow (for title ellipsis), so a
+   handle hanging past the edge (right:-4px) would be unclickable there. */
+.minigrid thead th .mg-resizer { position:absolute; top:0; right:0; width:8px; height:100%; cursor:col-resize; z-index:1; }
 .minigrid thead th.mg-dragging { opacity:.4; }
 .minigrid thead th.mg-drop-target { background:#ddf4ff; }
 .minigrid tbody tr:nth-child(even) { background:#fafbfc; }
@@ -252,11 +254,14 @@ class MiniGrid {
 		const pos = Number(th.dataset.pos);
 		const colIdx = this._order[pos];
 		let startX = 0, startWidth = 0, mode = null; // "resize" | "drag"
+		let armed = false; // primary button held down on this header
 		let dropTarget = null;
 
 		th.querySelector(".mg-resizer").addEventListener("pointerdown", e => {
+			if (e.button !== 0) return;
 			e.preventDefault();
 			e.stopPropagation(); // don't also start a reorder drag
+			armed = true;
 			mode = "resize";
 			startX = e.clientX;
 			startWidth = this._widths[colIdx];
@@ -264,13 +269,18 @@ class MiniGrid {
 		});
 
 		th.addEventListener("pointerdown", e => {
-			if (mode) return;
+			if (e.button !== 0 || mode) return;
 			e.preventDefault(); // no text-selection artefacts while dragging
+			armed = true;
 			startX = e.clientX;
 			th.setPointerCapture?.(e.pointerId);
 		});
 
 		th.addEventListener("pointermove", e => {
+			// Bare hover must never arm a drag: without this guard the default
+			// startX of 0 makes any hover move look like a >=5px drag, which
+			// then swallows the real pointerdown and breaks reordering.
+			if (!armed) return;
 			if (mode === "resize") {
 				this._widths[colIdx] = Math.max(50, startWidth + e.clientX - startX);
 				th.closest("table").querySelectorAll("colgroup col")[pos + 1].style.width = this._widths[colIdx] + "px";
@@ -290,6 +300,7 @@ class MiniGrid {
 
 		th.addEventListener("pointerup", e => {
 			if (th.hasPointerCapture?.(e.pointerId)) th.releasePointerCapture(e.pointerId);
+			armed = false;
 			if (mode === "resize") { mode = null; this.render(); return; }
 			if (mode === "drag") {
 				mode = null;
@@ -312,6 +323,7 @@ class MiniGrid {
 		});
 
 		th.addEventListener("pointercancel", () => {
+			armed = false;
 			mode = null;
 			th.classList.remove("mg-dragging");
 			if (dropTarget) dropTarget.classList.remove("mg-drop-target");
